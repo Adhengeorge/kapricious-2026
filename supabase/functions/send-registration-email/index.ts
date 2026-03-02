@@ -162,11 +162,17 @@ Deno.serve(async (req) => {
     });
 
     const result = await res.json();
+    console.log('Resend API response:', result);
 
     if (!res.ok) {
-      console.error('Resend error:', result);
+      console.error('Resend error details:', result);
+      const errorMessage = result.message || (typeof result === 'string' ? result : JSON.stringify(result));
       return new Response(
-        JSON.stringify({ success: false, error: result }),
+        JSON.stringify({
+          success: false,
+          error: errorMessage,
+          details: result
+        }),
         { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
       );
     }
@@ -176,7 +182,7 @@ Deno.serve(async (req) => {
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   } catch (err: any) {
-    console.error('Email send error:', err.message);
+    console.error('Edge Function reached catch block:', err.message);
     return new Response(
       JSON.stringify({ success: false, error: err.message }),
       { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }

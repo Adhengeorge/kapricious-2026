@@ -109,7 +109,10 @@ INSERT INTO public.departments (name, code) VALUES
   ('Electronics & Communication', 'ECE'),
   ('Electrical & Electronics', 'EEE'),
   ('Mechanical Engineering', 'ME'),
-  ('Civil Engineering', 'CE');
+  ('Civil Engineering', 'CE'),
+  ('Safety & Fire', 'SF'),
+  ('Artificial Intelligence', 'AI'),
+  ('Robotics & Automation Engineering', 'RAE');
 
 -- Seed events
 INSERT INTO public.events (title, description, rules, department_id, event_date, venue) VALUES

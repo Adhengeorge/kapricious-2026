@@ -23,7 +23,9 @@ const events = [
 
 const deptIcons: Record<string, any> = {
   CSE: Monitor, ECE: CircuitBoard, EEE: Zap, CE: HardHat, ME: Cog,
-  SF: Flame, AI: Sparkles, RAE: Bot,
+  SF: Flame, // Safety & Fire
+  AI: Sparkles, // Artificial Intelligence
+  RAE: Bot, // Robotics & Automation Engineering
 };
 const deptIconFallback = ShieldCheck;
 

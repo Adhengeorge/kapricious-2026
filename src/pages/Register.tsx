@@ -86,17 +86,39 @@ const Register = () => {
         .eq("id", selectedEvent)
         .single();
 
-      // Send confirmation email (fire-and-forget, don't block registration)
-      supabase.functions.invoke("send-registration-email", {
-        body: {
-          participantName: validated.name,
-          participantEmail: validated.email,
-          eventName: eventData?.title || "Event",
-          registrationId: regData.id,
-          eventDate: eventData?.event_date,
-          venue: eventData?.venue,
-        },
-      }).catch((err) => console.error("Email send failed:", err));
+      // Send confirmation email
+      try {
+        const { data: emailResponse, error: invokeError } = await supabase.functions.invoke("send-registration-email", {
+          body: {
+            participantName: validated.name,
+            participantEmail: validated.email,
+            eventName: eventData?.title || "Event",
+            registrationId: regData.id,
+            eventDate: eventData?.event_date,
+            venue: eventData?.venue,
+          },
+        });
+
+        if (invokeError || (emailResponse && !emailResponse.success)) {
+          console.error("Email send failed. InvokeError:", invokeError, "Response:", emailResponse);
+
+          let errorMsg = "Unknown error";
+          if (invokeError) {
+            errorMsg = invokeError.message;
+          } else if (emailResponse?.error) {
+            errorMsg = typeof emailResponse.error === 'string'
+              ? emailResponse.error
+              : JSON.stringify(emailResponse.error);
+          }
+
+          toast.warning("Registration saved, but we couldn't send the coupon email.", {
+            description: `Error: ${errorMsg}`,
+            duration: 8000,
+          });
+        }
+      } catch (err) {
+        console.error("Email invocation error:", err);
+      }
 
       return regData;
     },
